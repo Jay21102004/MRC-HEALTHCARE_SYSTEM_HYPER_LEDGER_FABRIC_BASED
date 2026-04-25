@@ -1,0 +1,316 @@
+name: mrc-fabric
+
+services:
+  ca.patientorg:
+    image: hyperledger/fabric-ca:1.5
+    platform: linux/arm64
+    environment:
+      - FABRIC_CA_HOME=/etc/hyperledger/fabric-ca-server
+      - FABRIC_CA_SERVER_CA_NAME=ca-patientorg
+      - FABRIC_CA_SERVER_TLS_ENABLED=true
+      - FABRIC_CA_SERVER_PORT=7054
+    ports:
+      - "7054:7054"
+    command: sh -c 'fabric-ca-server start -b admin:adminpw -d'
+    volumes:
+      - ../organizations/fabric-ca/patientorg:/etc/hyperledger/fabric-ca-server
+
+  ca.doctororg:
+    image: hyperledger/fabric-ca:1.5
+    platform: linux/arm64
+    environment:
+      - FABRIC_CA_HOME=/etc/hyperledger/fabric-ca-server
+      - FABRIC_CA_SERVER_CA_NAME=ca-doctororg
+      - FABRIC_CA_SERVER_TLS_ENABLED=true
+      - FABRIC_CA_SERVER_PORT=8054
+    ports:
+      - "8054:8054"
+    command: sh -c 'fabric-ca-server start -b admin:adminpw -d'
+    volumes:
+      - ../organizations/fabric-ca/doctororg:/etc/hyperledger/fabric-ca-server
+
+  ca.laborg:
+    image: hyperledger/fabric-ca:1.5
+    platform: linux/arm64
+    environment:
+      - FABRIC_CA_HOME=/etc/hyperledger/fabric-ca-server
+      - FABRIC_CA_SERVER_CA_NAME=ca-laborg
+      - FABRIC_CA_SERVER_TLS_ENABLED=true
+      - FABRIC_CA_SERVER_PORT=9054
+    ports:
+      - "9054:9054"
+    command: sh -c 'fabric-ca-server start -b admin:adminpw -d'
+    volumes:
+      - ../organizations/fabric-ca/laborg:/etc/hyperledger/fabric-ca-server
+
+  ca.pharmacyorg:
+    image: hyperledger/fabric-ca:1.5
+    platform: linux/arm64
+    environment:
+      - FABRIC_CA_HOME=/etc/hyperledger/fabric-ca-server
+      - FABRIC_CA_SERVER_CA_NAME=ca-pharmacyorg
+      - FABRIC_CA_SERVER_TLS_ENABLED=true
+      - FABRIC_CA_SERVER_PORT=10054
+    ports:
+      - "10054:10054"
+    command: sh -c 'fabric-ca-server start -b admin:adminpw -d'
+    volumes:
+      - ../organizations/fabric-ca/pharmacyorg:/etc/hyperledger/fabric-ca-server
+
+  ca.insuranceorg:
+    image: hyperledger/fabric-ca:1.5
+    platform: linux/arm64
+    environment:
+      - FABRIC_CA_HOME=/etc/hyperledger/fabric-ca-server
+      - FABRIC_CA_SERVER_CA_NAME=ca-insuranceorg
+      - FABRIC_CA_SERVER_TLS_ENABLED=true
+      - FABRIC_CA_SERVER_PORT=11054
+    ports:
+      - "11054:11054"
+    command: sh -c 'fabric-ca-server start -b admin:adminpw -d'
+    volumes:
+      - ../organizations/fabric-ca/insuranceorg:/etc/hyperledger/fabric-ca-server
+
+  orderer.mrc.health:
+    image: hyperledger/fabric-orderer:2.5
+    platform: linux/arm64
+    environment:
+      - FABRIC_LOGGING_SPEC=INFO
+      - ORDERER_GENERAL_LISTENADDRESS=0.0.0.0
+      - ORDERER_GENERAL_LISTENPORT=7050
+      - ORDERER_GENERAL_LOCALMSPID=OrdererMSP
+      - ORDERER_GENERAL_LOCALMSPDIR=/var/hyperledger/orderer/msp
+      - ORDERER_GENERAL_TLS_ENABLED=true
+      - ORDERER_GENERAL_TLS_PRIVATEKEY=/var/hyperledger/orderer/tls/server.key
+      - ORDERER_GENERAL_TLS_CERTIFICATE=/var/hyperledger/orderer/tls/server.crt
+      - ORDERER_GENERAL_TLS_ROOTCAS=[/var/hyperledger/orderer/tls/ca.crt]
+      - ORDERER_CHANNELPARTICIPATION_ENABLED=true
+      - ORDERER_ADMIN_TLS_ENABLED=true
+      - ORDERER_ADMIN_TLS_CERTIFICATE=/var/hyperledger/orderer/tls/server.crt
+      - ORDERER_ADMIN_TLS_PRIVATEKEY=/var/hyperledger/orderer/tls/server.key
+      - ORDERER_ADMIN_TLS_ROOTCAS=[/var/hyperledger/orderer/tls/ca.crt]
+      - ORDERER_ADMIN_LISTENADDRESS=0.0.0.0:7053
+      - ORDERER_OPERATIONS_LISTENADDRESS=orderer.mrc.health:9443
+    ports:
+      - "7050:7050"
+      - "7053:7053"
+      - "9443:9443"
+    volumes:
+      - ../organizations/ordererOrganizations/mrc.health/orderers/orderer.mrc.health/msp:/var/hyperledger/orderer/msp
+      - ../organizations/ordererOrganizations/mrc.health/orderers/orderer.mrc.health/tls:/var/hyperledger/orderer/tls
+      - orderer_data:/var/hyperledger/production/orderer
+
+  couchdb.patientorg:
+    image: couchdb:3.3
+    platform: linux/arm64
+    environment:
+      - COUCHDB_USER=admin
+      - COUCHDB_PASSWORD=adminpw
+    ports:
+      - "5984:5984"
+
+  couchdb.doctororg:
+    image: couchdb:3.3
+    platform: linux/arm64
+    environment:
+      - COUCHDB_USER=admin
+      - COUCHDB_PASSWORD=adminpw
+    ports:
+      - "6984:5984"
+
+  couchdb.laborg:
+    image: couchdb:3.3
+    platform: linux/arm64
+    environment:
+      - COUCHDB_USER=admin
+      - COUCHDB_PASSWORD=adminpw
+    ports:
+      - "7984:5984"
+
+  couchdb.pharmacyorg:
+    image: couchdb:3.3
+    platform: linux/arm64
+    environment:
+      - COUCHDB_USER=admin
+      - COUCHDB_PASSWORD=adminpw
+    ports:
+      - "8984:5984"
+
+  couchdb.insuranceorg:
+    image: couchdb:3.3
+    platform: linux/arm64
+    environment:
+      - COUCHDB_USER=admin
+      - COUCHDB_PASSWORD=adminpw
+    ports:
+      - "9984:5984"
+
+  peer0.patientorg.mrc.health:
+    image: hyperledger/fabric-peer:2.5
+    platform: linux/arm64
+    container_name: peer0.patientorg.mrc.health
+    environment:
+      - CORE_PEER_ID=peer0.patientorg.mrc.health
+      - CORE_PEER_ADDRESS=peer0.patientorg.mrc.health:7051
+      - CORE_PEER_LOCALMSPID=PatientOrgMSP
+      - CORE_PEER_TLS_ENABLED=true
+      - CORE_PEER_TLS_CERT_FILE=/etc/hyperledger/fabric/tls/server.crt
+      - CORE_PEER_TLS_KEY_FILE=/etc/hyperledger/fabric/tls/server.key
+      - CORE_PEER_TLS_ROOTCERT_FILE=/etc/hyperledger/fabric/tls/ca.crt
+      - CORE_LEDGER_STATE_STATEDATABASE=CouchDB
+      - CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS=couchdb.patientorg:5984
+      - CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME=admin
+      - CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD=adminpw
+      - CORE_OPERATIONS_LISTENADDRESS=0.0.0.0:9444
+    ports:
+      - "7051:7051"
+      - "9444:9444"
+    volumes:
+      - ../organizations/peerOrganizations/patientorg.mrc.health/peers/peer0.patientorg.mrc.health/msp:/etc/hyperledger/fabric/msp
+      - ../organizations/peerOrganizations/patientorg.mrc.health/peers/peer0.patientorg.mrc.health/tls:/etc/hyperledger/fabric/tls
+      - patientorg_peer_data:/var/hyperledger/production
+    depends_on:
+      - couchdb.patientorg
+
+  peer0.doctororg.mrc.health:
+    image: hyperledger/fabric-peer:2.5
+    platform: linux/arm64
+    environment:
+      - CORE_PEER_ID=peer0.doctororg.mrc.health
+      - CORE_PEER_ADDRESS=peer0.doctororg.mrc.health:8051
+      - CORE_PEER_LOCALMSPID=DoctorOrgMSP
+      - CORE_PEER_TLS_ENABLED=true
+      - CORE_PEER_TLS_CERT_FILE=/etc/hyperledger/fabric/tls/server.crt
+      - CORE_PEER_TLS_KEY_FILE=/etc/hyperledger/fabric/tls/server.key
+      - CORE_PEER_TLS_ROOTCERT_FILE=/etc/hyperledger/fabric/tls/ca.crt
+      - CORE_LEDGER_STATE_STATEDATABASE=CouchDB
+      - CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS=couchdb.doctororg:5984
+      - CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME=admin
+      - CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD=adminpw
+    ports:
+      - "8051:8051"
+    volumes:
+      - ../organizations/peerOrganizations/doctororg.mrc.health/peers/peer0.doctororg.mrc.health/msp:/etc/hyperledger/fabric/msp
+      - ../organizations/peerOrganizations/doctororg.mrc.health/peers/peer0.doctororg.mrc.health/tls:/etc/hyperledger/fabric/tls
+      - doctororg_peer_data:/var/hyperledger/production
+    depends_on:
+      - couchdb.doctororg
+
+  peer0.laborg.mrc.health:
+    image: hyperledger/fabric-peer:2.5
+    platform: linux/arm64
+    environment:
+      - CORE_PEER_ID=peer0.laborg.mrc.health
+      - CORE_PEER_ADDRESS=peer0.laborg.mrc.health:9051
+      - CORE_PEER_LOCALMSPID=LabOrgMSP
+      - CORE_PEER_TLS_ENABLED=true
+      - CORE_PEER_TLS_CERT_FILE=/etc/hyperledger/fabric/tls/server.crt
+      - CORE_PEER_TLS_KEY_FILE=/etc/hyperledger/fabric/tls/server.key
+      - CORE_PEER_TLS_ROOTCERT_FILE=/etc/hyperledger/fabric/tls/ca.crt
+      - CORE_LEDGER_STATE_STATEDATABASE=CouchDB
+      - CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS=couchdb.laborg:5984
+      - CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME=admin
+      - CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD=adminpw
+    ports:
+      - "9051:9051"
+    volumes:
+      - ../organizations/peerOrganizations/laborg.mrc.health/peers/peer0.laborg.mrc.health/msp:/etc/hyperledger/fabric/msp
+      - ../organizations/peerOrganizations/laborg.mrc.health/peers/peer0.laborg.mrc.health/tls:/etc/hyperledger/fabric/tls
+      - laborg_peer_data:/var/hyperledger/production
+    depends_on:
+      - couchdb.laborg
+
+  peer0.pharmacyorg.mrc.health:
+    image: hyperledger/fabric-peer:2.5
+    platform: linux/arm64
+    environment:
+      - CORE_PEER_ID=peer0.pharmacyorg.mrc.health
+      - CORE_PEER_ADDRESS=peer0.pharmacyorg.mrc.health:10051
+      - CORE_PEER_LOCALMSPID=PharmacyOrgMSP
+      - CORE_PEER_TLS_ENABLED=true
+      - CORE_PEER_TLS_CERT_FILE=/etc/hyperledger/fabric/tls/server.crt
+      - CORE_PEER_TLS_KEY_FILE=/etc/hyperledger/fabric/tls/server.key
+      - CORE_PEER_TLS_ROOTCERT_FILE=/etc/hyperledger/fabric/tls/ca.crt
+      - CORE_LEDGER_STATE_STATEDATABASE=CouchDB
+      - CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS=couchdb.pharmacyorg:5984
+      - CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME=admin
+      - CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD=adminpw
+    ports:
+      - "10051:10051"
+    volumes:
+      - ../organizations/peerOrganizations/pharmacyorg.mrc.health/peers/peer0.pharmacyorg.mrc.health/msp:/etc/hyperledger/fabric/msp
+      - ../organizations/peerOrganizations/pharmacyorg.mrc.health/peers/peer0.pharmacyorg.mrc.health/tls:/etc/hyperledger/fabric/tls
+      - pharmacyorg_peer_data:/var/hyperledger/production
+    depends_on:
+      - couchdb.pharmacyorg
+
+  peer0.insuranceorg.mrc.health:
+    image: hyperledger/fabric-peer:2.5
+    platform: linux/arm64
+    environment:
+      - CORE_PEER_ID=peer0.insuranceorg.mrc.health
+      - CORE_PEER_ADDRESS=peer0.insuranceorg.mrc.health:11051
+      - CORE_PEER_LOCALMSPID=InsuranceOrgMSP
+      - CORE_PEER_TLS_ENABLED=true
+      - CORE_PEER_TLS_CERT_FILE=/etc/hyperledger/fabric/tls/server.crt
+      - CORE_PEER_TLS_KEY_FILE=/etc/hyperledger/fabric/tls/server.key
+      - CORE_PEER_TLS_ROOTCERT_FILE=/etc/hyperledger/fabric/tls/ca.crt
+      - CORE_LEDGER_STATE_STATEDATABASE=CouchDB
+      - CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS=couchdb.insuranceorg:5984
+      - CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME=admin
+      - CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD=adminpw
+    ports:
+      - "11051:11051"
+    volumes:
+      - ../organizations/peerOrganizations/insuranceorg.mrc.health/peers/peer0.insuranceorg.mrc.health/msp:/etc/hyperledger/fabric/msp
+      - ../organizations/peerOrganizations/insuranceorg.mrc.health/peers/peer0.insuranceorg.mrc.health/tls:/etc/hyperledger/fabric/tls
+      - insuranceorg_peer_data:/var/hyperledger/production
+    depends_on:
+      - couchdb.insuranceorg
+
+  explorerdb:
+    image: hyperledger/explorer-db:latest
+    platform: linux/amd64
+    profiles: ["explorer"]
+    environment:
+      - DATABASE_DATABASE=fabricexplorer
+      - DATABASE_USERNAME=hppoc
+      - DATABASE_PASSWD=password
+    ports:
+      - "5432:5432"
+
+  explorer:
+    image: hyperledger/explorer:latest
+    platform: linux/amd64
+    profiles: ["explorer"]
+    environment:
+      - DATABASE_HOST=explorerdb
+      - DATABASE_DATABASE=fabricexplorer
+      - DATABASE_USERNAME=hppoc
+      - DATABASE_PASSWD=password
+      - LOG_LEVEL_APP=info
+      - LOG_LEVEL_DB=info
+      - LOG_LEVEL_CONSOLE=info
+      - LOG_CONSOLE_STDOUT=true
+      - DISCOVERY_AS_LOCALHOST=false
+      - PORT=8080
+    ports:
+      - "8080:8080"
+    volumes:
+      - ../explorer/config.json:/opt/explorer/app/platform/fabric/config.json
+      - ../organizations:/tmp/crypto
+    depends_on:
+      - explorerdb
+      - peer0.patientorg.mrc.health
+      - peer0.doctororg.mrc.health
+      - peer0.laborg.mrc.health
+      - peer0.pharmacyorg.mrc.health
+      - peer0.insuranceorg.mrc.health
+
+volumes:
+  orderer_data:
+  patientorg_peer_data:
+  doctororg_peer_data:
+  laborg_peer_data:
+  pharmacyorg_peer_data:
+  insuranceorg_peer_data:

@@ -1,0 +1,64 @@
+services:
+  mongo:
+    image: mongo:7
+    platform: linux/arm64
+    container_name: mrc-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  backend:
+    image: node:20-alpine
+    platform: linux/arm64
+    container_name: mrc-backend
+    working_dir: /app
+    command: sh -c "npm install && npm run dev"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/mrc
+      - PORT=5000
+      - JWT_SECRET=change-me
+      - JWT_REFRESH_SECRET=change-refresh-secret
+      - FABRIC_CHANNEL=main-channel1
+      - FABRIC_CHAINCODE=mrc
+      - FABRIC_ORGS_ROOT=/app/network/organizations
+      - FABRIC_PATIENTORG_PEER_ENDPOINT=peer0.patientorg.mrc.health:7051
+      - FABRIC_PATIENTORG_PEER_HOST_ALIAS=peer0.patientorg.mrc.health
+      - FABRIC_PATIENTORG_MSP_ID=PatientOrgMSP
+      - FABRIC_DOCTORORG_PEER_ENDPOINT=peer0.doctororg.mrc.health:8051
+      - FABRIC_DOCTORORG_PEER_HOST_ALIAS=peer0.doctororg.mrc.health
+      - FABRIC_DOCTORORG_MSP_ID=DoctorOrgMSP
+      - FABRIC_LABORG_PEER_ENDPOINT=peer0.laborg.mrc.health:9051
+      - FABRIC_LABORG_PEER_HOST_ALIAS=peer0.laborg.mrc.health
+      - FABRIC_LABORG_MSP_ID=LabOrgMSP
+      - FABRIC_PHARMACYORG_PEER_ENDPOINT=peer0.pharmacyorg.mrc.health:10051
+      - FABRIC_PHARMACYORG_PEER_HOST_ALIAS=peer0.pharmacyorg.mrc.health
+      - FABRIC_PHARMACYORG_MSP_ID=PharmacyOrgMSP
+      - FABRIC_INSURANCEORG_PEER_ENDPOINT=peer0.insuranceorg.mrc.health:11051
+      - FABRIC_INSURANCEORG_PEER_HOST_ALIAS=peer0.insuranceorg.mrc.health
+      - FABRIC_INSURANCEORG_MSP_ID=InsuranceOrgMSP
+    volumes:
+      - ./backend:/app
+      - ./network:/app/network
+    depends_on:
+      - mongo
+    ports:
+      - "5001:5000"
+
+  frontend:
+    image: node:20-alpine
+    platform: linux/arm64
+    container_name: mrc-frontend
+    working_dir: /app
+    command: sh -c "npm install && npm run dev -- --host"
+    environment:
+      - VITE_API_BASE=http://localhost:5001/api
+    volumes:
+      - ./frontend:/app
+    depends_on:
+      - backend
+    ports:
+      - "5173:5173"
+
+volumes:
+  mongo_data:

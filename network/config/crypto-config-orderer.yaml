@@ -1,0 +1,6 @@
+OrdererOrgs:
+  - Name: Orderer
+    Domain: mrc.health
+    EnableNodeOUs: true
+    Specs:
+      - Hostname: orderer

@@ -1,0 +1,220 @@
+Organizations:
+  - &OrdererOrg
+    Name: OrdererOrg
+    ID: OrdererMSP
+    MSPDir: ../organizations/ordererOrganizations/mrc.health/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('OrdererMSP.member')"
+      Writers:
+        Type: Signature
+        Rule: "OR('OrdererMSP.member')"
+      Admins:
+        Type: Signature
+        Rule: "OR('OrdererMSP.admin')"
+    OrdererEndpoints:
+      - orderer.mrc.health:7050
+
+  - &PatientOrg
+    Name: PatientOrgMSP
+    ID: PatientOrgMSP
+    MSPDir: ../organizations/peerOrganizations/patientorg.mrc.health/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('PatientOrgMSP.member')"
+      Writers:
+        Type: Signature
+        Rule: "OR('PatientOrgMSP.member')"
+      Admins:
+        Type: Signature
+        Rule: "OR('PatientOrgMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('PatientOrgMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.patientorg.mrc.health
+        Port: 7051
+
+  - &DoctorOrg
+    Name: DoctorOrgMSP
+    ID: DoctorOrgMSP
+    MSPDir: ../organizations/peerOrganizations/doctororg.mrc.health/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('DoctorOrgMSP.member')"
+      Writers:
+        Type: Signature
+        Rule: "OR('DoctorOrgMSP.member')"
+      Admins:
+        Type: Signature
+        Rule: "OR('DoctorOrgMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('DoctorOrgMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.doctororg.mrc.health
+        Port: 8051
+
+  - &LabOrg
+    Name: LabOrgMSP
+    ID: LabOrgMSP
+    MSPDir: ../organizations/peerOrganizations/laborg.mrc.health/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('LabOrgMSP.member')"
+      Writers:
+        Type: Signature
+        Rule: "OR('LabOrgMSP.member')"
+      Admins:
+        Type: Signature
+        Rule: "OR('LabOrgMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('LabOrgMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.laborg.mrc.health
+        Port: 9051
+
+  - &PharmacyOrg
+    Name: PharmacyOrgMSP
+    ID: PharmacyOrgMSP
+    MSPDir: ../organizations/peerOrganizations/pharmacyorg.mrc.health/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('PharmacyOrgMSP.member')"
+      Writers:
+        Type: Signature
+        Rule: "OR('PharmacyOrgMSP.member')"
+      Admins:
+        Type: Signature
+        Rule: "OR('PharmacyOrgMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('PharmacyOrgMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.pharmacyorg.mrc.health
+        Port: 10051
+
+  - &InsuranceOrg
+    Name: InsuranceOrgMSP
+    ID: InsuranceOrgMSP
+    MSPDir: ../organizations/peerOrganizations/insuranceorg.mrc.health/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('InsuranceOrgMSP.member')"
+      Writers:
+        Type: Signature
+        Rule: "OR('InsuranceOrgMSP.member')"
+      Admins:
+        Type: Signature
+        Rule: "OR('InsuranceOrgMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('InsuranceOrgMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.insuranceorg.mrc.health
+        Port: 11051
+
+Capabilities:
+  Channel: &ChannelCapabilities
+    V2_0: true
+  Orderer: &OrdererCapabilities
+    V2_0: true
+  Application: &ApplicationCapabilities
+    V2_5: true
+
+Application: &ApplicationDefaults
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+    Endorsement:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Endorsement"
+  Capabilities:
+    <<: *ApplicationCapabilities
+
+Orderer: &OrdererDefaults
+  OrdererType: etcdraft
+  Addresses:
+    - orderer.mrc.health:7050
+  EtcdRaft:
+    Consenters:
+      - Host: orderer.mrc.health
+        Port: 7050
+        ClientTLSCert: ../organizations/ordererOrganizations/mrc.health/orderers/orderer.mrc.health/tls/server.crt
+        ServerTLSCert: ../organizations/ordererOrganizations/mrc.health/orderers/orderer.mrc.health/tls/server.crt
+  BatchTimeout: 2s
+  BatchSize:
+    MaxMessageCount: 10
+    AbsoluteMaxBytes: 99 MB
+    PreferredMaxBytes: 512 KB
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+    BlockValidation:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+  Capabilities:
+    <<: *OrdererCapabilities
+
+Channel: &ChannelDefaults
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+  Capabilities:
+    <<: *ChannelCapabilities
+
+Profiles:
+  MRCGenesis:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations:
+        - *OrdererOrg
+    Consortiums:
+      MRCConsortium:
+        Organizations:
+          - *PatientOrg
+          - *DoctorOrg
+          - *LabOrg
+          - *PharmacyOrg
+          - *InsuranceOrg
+
+  MRCChannel:
+    <<: *ChannelDefaults
+    Consortium: MRCConsortium
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *PatientOrg
+        - *DoctorOrg
+        - *LabOrg
+        - *PharmacyOrg
+        - *InsuranceOrg

@@ -1,0 +1,121 @@
+{
+  "name": "mrc-network",
+  "version": "1.0.0",
+  "client": {
+    "organization": "PatientOrg",
+    "connection": {
+      "timeout": {
+        "peer": {
+          "endorser": "300"
+        }
+      }
+    }
+  },
+  "organizations": {
+    "PatientOrg": {
+      "mspid": "PatientOrgMSP",
+      "peers": ["peer0.patientorg.mrc.health"],
+      "certificateAuthorities": ["ca.patientorg"]
+    },
+    "DoctorOrg": {
+      "mspid": "DoctorOrgMSP",
+      "peers": ["peer0.doctororg.mrc.health"],
+      "certificateAuthorities": ["ca.doctororg"]
+    },
+    "LabOrg": {
+      "mspid": "LabOrgMSP",
+      "peers": ["peer0.laborg.mrc.health"],
+      "certificateAuthorities": ["ca.laborg"]
+    },
+    "PharmacyOrg": {
+      "mspid": "PharmacyOrgMSP",
+      "peers": ["peer0.pharmacyorg.mrc.health"],
+      "certificateAuthorities": ["ca.pharmacyorg"]
+    },
+    "InsuranceOrg": {
+      "mspid": "InsuranceOrgMSP",
+      "peers": ["peer0.insuranceorg.mrc.health"],
+      "certificateAuthorities": ["ca.insuranceorg"]
+    }
+  },
+  "peers": {
+    "peer0.patientorg.mrc.health": {
+      "url": "grpcs://peer0.patientorg.mrc.health:7051",
+      "tlsCACerts": {
+        "path": "/tmp/crypto/peerOrganizations/patientorg.mrc.health/peers/peer0.patientorg.mrc.health/tls/ca.crt"
+      }
+    },
+    "peer0.doctororg.mrc.health": {
+      "url": "grpcs://peer0.doctororg.mrc.health:8051",
+      "tlsCACerts": {
+        "path": "/tmp/crypto/peerOrganizations/doctororg.mrc.health/peers/peer0.doctororg.mrc.health/tls/ca.crt"
+      }
+    },
+    "peer0.laborg.mrc.health": {
+      "url": "grpcs://peer0.laborg.mrc.health:9051",
+      "tlsCACerts": {
+        "path": "/tmp/crypto/peerOrganizations/laborg.mrc.health/peers/peer0.laborg.mrc.health/tls/ca.crt"
+      }
+    },
+    "peer0.pharmacyorg.mrc.health": {
+      "url": "grpcs://peer0.pharmacyorg.mrc.health:10051",
+      "tlsCACerts": {
+        "path": "/tmp/crypto/peerOrganizations/pharmacyorg.mrc.health/peers/peer0.pharmacyorg.mrc.health/tls/ca.crt"
+      }
+    },
+    "peer0.insuranceorg.mrc.health": {
+      "url": "grpcs://peer0.insuranceorg.mrc.health:11051",
+      "tlsCACerts": {
+        "path": "/tmp/crypto/peerOrganizations/insuranceorg.mrc.health/peers/peer0.insuranceorg.mrc.health/tls/ca.crt"
+      }
+    }
+  },
+  "certificateAuthorities": {
+    "ca.patientorg": {
+      "url": "https://ca.patientorg:7054",
+      "caName": "ca-patientorg",
+      "tlsCACerts": {
+        "path": "/tmp/crypto/fabric-ca/patientorg/ca-cert.pem"
+      }
+    },
+    "ca.doctororg": {
+      "url": "https://ca.doctororg:8054",
+      "caName": "ca-doctororg",
+      "tlsCACerts": {
+        "path": "/tmp/crypto/fabric-ca/doctororg/ca-cert.pem"
+      }
+    },
+    "ca.laborg": {
+      "url": "https://ca.laborg:9054",
+      "caName": "ca-laborg",
+      "tlsCACerts": {
+        "path": "/tmp/crypto/fabric-ca/laborg/ca-cert.pem"
+      }
+    },
+    "ca.pharmacyorg": {
+      "url": "https://ca.pharmacyorg:10054",
+      "caName": "ca-pharmacyorg",
+      "tlsCACerts": {
+        "path": "/tmp/crypto/fabric-ca/pharmacyorg/ca-cert.pem"
+      }
+    },
+    "ca.insuranceorg": {
+      "url": "https://ca.insuranceorg:11054",
+      "caName": "ca-insuranceorg",
+      "tlsCACerts": {
+        "path": "/tmp/crypto/fabric-ca/insuranceorg/ca-cert.pem"
+      }
+    }
+  },
+  "channels": {
+    "main-channel1": {
+      "peers": {
+        "peer0.patientorg.mrc.health": {},
+        "peer0.doctororg.mrc.health": {},
+        "peer0.laborg.mrc.health": {},
+        "peer0.pharmacyorg.mrc.health": {},
+        "peer0.insuranceorg.mrc.health": {}
+      }
+    }
+  }
+}
